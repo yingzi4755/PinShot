@@ -1,0 +1,11 @@
+.DS_Store
+*.app/
+*.exe
+*.zip
+*.o
+*.res
+*.dSYM/
+dist/
+.swiftpm/
+.build/
+.venv/
