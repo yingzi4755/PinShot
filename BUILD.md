@@ -14,6 +14,16 @@ open PinShot.app
 
 The tests create a synthetic image, run local OCR and check Retina crops, encoders, annotations and pointer interactions. They do not request screen access. To regenerate the demo using FFmpeg, run `sh Mac/demo.sh`.
 
+### Signing across upgrades
+
+The default build uses an ad hoc signature. To avoid replacing a working copy during testing, set `OUT` to an absolute path ending in `.app`. For distribution, use a consistent Developer ID Application identity and keep the bundle identifier stable. The build script accepts `SIGN_IDENTITY` and fails if signing fails. Notarization remains a separate release step.
+
+```sh
+SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" sh Mac/build.sh
+```
+
+The first transition from an ad hoc build may require granting screen recording access again. See [Apple’s explanation of signing identity and permissions](https://developer.apple.com/forums/thread/739988).
+
 ## Windows · x64
 
 The following commands cross-compile on macOS with Python 3.13 and Zig 0.13.0. The icon packer uses the Python standard library. The C test exercises layout and contrast using synthetic pixels.

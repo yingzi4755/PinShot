@@ -1,5 +1,14 @@
 import Cocoa
 func runTests(){
+    var gate = CapturePermission()
+    var prompts = 0
+    func denied() -> Bool { prompts += 1; return false }
+    precondition(gate.check(granted: true, request: denied) == .capture && prompts == 0)
+    precondition(gate.check(granted: false, request: denied) == .awaitSystem && prompts == 1)
+    precondition(gate.check(granted: false, request: denied) == .explain && prompts == 1)
+    precondition(gate.check(granted: true, request: denied) == .capture && prompts == 1)
+    precondition(gate.check(granted: false, request: { true }) == .capture)
+    print("Permission prompt routing passed")
     let ctx=CGContext(data:nil,width:1800,height:1000,bitsPerComponent:8,bytesPerRow:0,space:CGColorSpaceCreateDeviceRGB(),bitmapInfo:CGImageAlphaInfo.noneSkipLast.rawValue)!
     NSGraphicsContext.current=NSGraphicsContext(cgContext:ctx,flipped:false)
     ctx.setFillColor(NSColor.white.cgColor);ctx.fill(CGRect(x:0,y:0,width:1800,height:1000))

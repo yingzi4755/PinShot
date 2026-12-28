@@ -121,6 +121,27 @@ struct Shortcut {
         return s+(Self.letters[code] ?? "?")
     }
 }
+// A denied request can return while macOS is still presenting its own dialog.
+// Show recovery steps only on a later, user-initiated attempt.
+struct CapturePermission {
+    enum Decision { case capture, awaitSystem, explain }
+    private var requested = false
+
+    mutating func check(granted: Bool, request: () -> Bool) -> Decision {
+        if granted {
+            requested = false
+            return .capture
+        }
+        if requested { return .explain }
+        requested = true
+        if request() {
+            requested = false
+            return .capture
+        }
+        return .awaitSystem
+    }
+}
+
 final class App:NSObject,NSApplicationDelegate {
     var item:NSStatusItem!
     var hotKey:EventHotKeyRef?
@@ -128,6 +149,7 @@ final class App:NSObject,NSApplicationDelegate {
     var keyID:UInt32=1
     var captureWindow:CaptureWindow?
     var busy=false
+    var permission = CapturePermission()
     var pins=[PinPanel]()
     var readers=[Reader]()
     var previous:NSRunningApplication?
@@ -224,11 +246,19 @@ final class App:NSObject,NSApplicationDelegate {
         busy=true
         DispatchQueue.main.asyncAfter(deadline:.now()+delay){[self] in
             previous=NSWorkspace.shared.frontmostApplication
-            guard CGPreflightScreenCaptureAccess() || CGRequestScreenCaptureAccess() else{
-                if alert("需要屏幕录制权限","请在「隐私与安全性」的屏幕录制设置中允许 PinShot，然后退出并重新打开。",confirm:"打开系统设置"){
+            switch permission.check(granted: CGPreflightScreenCaptureAccess(), request: CGRequestScreenCaptureAccess) {
+            case .capture:
+                break
+            case .awaitSystem:
+                busy = false
+                return
+            case .explain:
+                defer { busy = false }
+                let help = "请允许 PinShot 录制屏幕，退出后重新打开。若升级后开关已开仍反复提示，请用“−”移除旧条目，再点“＋”添加当前应用。\n\n当前应用：\(Bundle.main.bundlePath)"
+                if alert("请检查屏幕录制权限", help, confirm: "打开系统设置") {
                     NSWorkspace.shared.open(URL(string:"x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!)
                 }
-                busy=false;return
+                return
             }
             guard let screen=NSScreen.screens.first(where:{$0.frame.contains(NSEvent.mouseLocation)}) ?? NSScreen.main,
                   let id=screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? UInt32 else{busy=false;return}

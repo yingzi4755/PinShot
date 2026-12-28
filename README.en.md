@@ -21,6 +21,19 @@ Both apps currently use Chinese labels. Click the icon to capture. Right-click f
 
 The Windows build is unsigned. The Mac build is ad hoc signed and has not been notarized. Your OS may block these binaries. Follow your device policy or [build from source](BUILD.md). Each release includes SHA-256 checksums.
 
+## Mac keeps asking for screen recording access
+
+**First install** — Move PinShot to Applications before opening it. Allow screen recording when macOS prompts you, then quit and reopen PinShot. If capture works, leave the permission alone.
+
+**After an upgrade or rebuild** — v2.4.0 uses an ad hoc signature. A new build can have a different signing identity, so macOS may show an enabled switch for an older build. If quitting and reopening the app does not help:
+
+1. Right-click the PinShot menu bar icon and choose 退出 PinShot (Quit).
+2. Open System Settings → Privacy & Security → Screen & System Audio Recording (Screen Recording on some versions).
+3. Select only PinShot, click **−**, then **+**. Choose the exact `PinShot.app` you use and enable its switch.
+4. Relaunch that copy and try the capture shortcut. Contact your administrator if the setting is managed.
+
+A developer verification warning at launch is a separate issue. Changing screen recording access will not resolve it. See [Apple’s screen recording guide](https://support.apple.com/guide/mac-help/control-access-screen-system-audio-recording-mchld6aa7d23/mac).
+
 ## After selecting a region
 
 Drag a blue handle to adjust the crop. Add rectangles, ellipses, arrows, mosaic, text or freehand strokes. Press Return to finish a text label and drag it to reposition.
